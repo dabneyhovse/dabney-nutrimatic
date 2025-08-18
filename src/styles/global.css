@@ -1,0 +1,80 @@
+@import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=Lexend:wght@400;700&family=DM+Sans:wght@700;900&family=Doto:wght@700;900&display=swap');
+
+@theme {
+  --font-family-lexend: Lexend, sans-serif;
+  --font-family-dm-sans: "DM Sans", sans-serif;
+  --font-family-doto: Doto, sans-serif;
+  
+  /* Dabney House Actual Colors - Green Theme */
+  --color-background-light: oklch(96.47% 0.0401 157.79); /* Light background */
+  --color-background-dark: oklch(22.45% 0.0316 158.41); /* Dark background */
+  --color-darb-400: oklch(0.48 0.0891 148);
+  --color-darb-500: oklch(0.39 0.0851 148);
+  --color-darb-600: oklch(0.35 0.0831 148);
+  --color-darb-700: oklch(0.32 0.0801 148);
+  --color-darb-800: oklch(0.27 0.0671 148);
+  --color-darb-900: oklch(0.25 0.058 148);
+  --color-cream-text: oklch(0.98 0.02 111.15);
+  --color-cream-100: oklch(0.98 0.0682 111.15);
+  --color-chart-1: #00D696;
+  
+  /* Semantic colors */
+  --color-background: var(--color-background-dark);
+  --color-foreground: var(--color-cream-text);
+  --color-main: var(--color-darb-600);
+  --color-main-foreground: var(--color-cream-text);
+  --color-accent: var(--color-darb-500);
+  --color-accent-foreground: var(--color-cream-text);
+  --color-muted: var(--color-darb-600);
+  --color-muted-foreground: var(--color-darb-300);
+  --color-border: var(--color-darb-500);
+  --color-input: var(--color-darb-600);
+  --color-ring: var(--color-cream-text);
+  
+  --radius-base: 5px;
+}
+
+body {
+  @apply bg-background text-foreground;
+  font-family: var(--font-family-lexend);
+  font-weight: 500;
+  line-height: 1.61;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-weight: 700;
+}
+
+.btn {
+  @apply inline-flex items-center justify-center px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50;
+  border-radius: var(--radius-base);
+}
+
+.btn-primary {
+  @apply inline-flex items-center justify-center px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-main text-main-foreground hover:bg-main/90;
+  border-radius: var(--radius-base);
+}
+
+.btn-secondary {
+  @apply inline-flex items-center justify-center px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-muted text-muted-foreground hover:bg-muted/80;
+  border-radius: var(--radius-base);
+}
+
+.input {
+  @apply flex h-10 w-full border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-50;
+  border-radius: var(--radius-base);
+}
+
+.card {
+  @apply border bg-background text-foreground shadow;
+  border-radius: var(--radius-base);
+}
+
+.card-header {
+  @apply flex flex-col space-y-1.5 p-6;
+}
+
+.card-content {
+  @apply p-6 pt-0;
+}

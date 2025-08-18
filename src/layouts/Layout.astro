@@ -1,0 +1,29 @@
+---
+export interface Props {
+  title: string;
+  description?: string;
+}
+
+const { title, description = "Anagram search powered by Nutrimatic and hosted by Dabney House" } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="description" content={description} />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{title}</title>
+  </head>
+  <body class="min-h-screen bg-darb-700 text-cream-text opacity-90">
+    <main class="flex flex-col gap-24 min-h-screen lg:text-2xl">
+      <slot />
+    </main>
+  </body>
+</html>
+
+<style>
+  @import '../styles/global.css';
+</style>

@@ -1,0 +1,22 @@
+---
+import Layout from '../layouts/Layout.astro';
+import AnagramSearch from '../components/AnagramSearch';
+---
+
+<Layout title="Anagram Solver - Dabney House">
+  <AnagramSearch client:load />
+  
+  <footer class="mt-24 text-center space-y-4 rotate-[0.5deg]">
+    <div class="text-lg font-medium text-darb-300">
+      <p class="-rotate-[1deg] inline-block">
+        Powered by <a href="https://github.com/PuzzleTechHub/nutrimatic" class="text-cream-text hover:underline font-bold">Nutrimatic</a>
+      </p>
+      <p class="rotate-[0.8deg] inline-block ml-4">
+        • Hosted by <a href="https://dabney.house" class="text-cream-text hover:underline font-bold">Dabney House</a>
+      </p>
+    </div>
+    <p class="text-darb-400 -rotate-[0.3deg]">
+      Search data derived from Wikipedia articles • Results ordered by frequency
+    </p>
+  </footer>
+</Layout>
