@@ -27,7 +27,7 @@ COPY --from=build /app/dist ./dist
 ENV HOST=0.0.0.0
 ENV PORT=4321
 ENV NUTRIMATIC_FIND_EXPR=./bin/find-expr
-ENV NUTRIMATIC_INDEX=../wiki-merged.index
+ENV NUTRIMATIC_INDEX=./wiki-merged.index
 
 EXPOSE 4321
 CMD node ./dist/server/entry.mjs
