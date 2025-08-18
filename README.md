@@ -1,21 +1,22 @@
-# Anagram Frontend
+# Dabney Nutrimatic
 
-An anagram-focused web interface for Nutrimatic, styled to match Dabney House's design system.
+An anagram and word pattern search interface powered by Nutrimatic, styled to match Dabney House's design system.
 
 ## Features
 
 - **Dual Input Modes**: Simple anagram mode and advanced Nutrimatic syntax
 - **Dabney House Styling**: Matches the design patterns from dabney.house
-- **Compute Limits**: Implements the same timeout and computation limits as original Nutrimatic
+- **Compute Limits**: Implements progressive computation limits with "try harder" functionality
 - **Responsive Design**: Works on desktop and mobile devices
-- **Real-time Search**: Powered by the Nutrimatic backend
+- **Real-time Search**: Server-side rendered Astro app with integrated API
+- **Pagination**: Handles large result sets with optional "show all" mode
 
 ## Quick Start
 
 ### Prerequisites
 
-1. Built Nutrimatic backend (see main repository README)
-2. Node.js 18+ and npm/pnpm
+1. Built Nutrimatic backend with `find-expr` binary
+2. Node.js 18+ and npm
 3. A Wikipedia index file
 
 ### Installation
@@ -24,11 +25,9 @@ An anagram-focused web interface for Nutrimatic, styled to match Dabney House's 
 # Install dependencies
 npm install
 
-# Copy environment configuration
-cp .env.example .env
-
-# Edit .env to point to your Nutrimatic binaries and index
-nano .env
+# Set environment variables
+export NUTRIMATIC_FIND_EXPR=/path/to/find-expr
+export NUTRIMATIC_INDEX=/path/to/wiki-merged.index
 
 # Start development server
 npm run dev
@@ -46,52 +45,88 @@ npm run preview
 
 ## Configuration
 
-Set these environment variables in `.env`:
+Set these environment variables:
 
-- `NUTRIMATIC_FIND_EXPR`: Path to the find-expr binary
-- `NUTRIMATIC_INDEX`: Path to your Wikipedia index file
-
-## Deployment
-
-The site is designed to be deployed at `anagrams.dabney.caltech.edu`. It can be deployed as:
-
-1. **Static site** (if using a separate API server)
-2. **Node.js application** (for the integrated API)
-3. **Docker container** (following Dabney House patterns)
+- `NUTRIMATIC_FIND_EXPR`: Path to the find-expr binary (default: `../build/find-expr`)
+- `NUTRIMATIC_INDEX`: Path to your Wikipedia index file (default: `../wiki-merged.index`)
 
 ## Architecture
 
-- **Frontend**: Astro + React + Tailwind CSS
-- **Backend**: Astro API routes calling Nutrimatic binaries
-- **Design**: Matches Dabney House design system (OKLCH colors, Lexend typography)
-- **Search**: Integrates with existing Nutrimatic find-expr binary
+- **Frontend**: Astro + React + Tailwind CSS 4
+- **Backend**: Astro API routes with Node.js child_process integration
+- **Design**: Dabney House design system with OKLCH colors and tilted elements
+- **Search**: Direct integration with Nutrimatic find-expr binary
+- **Deployment**: Server-side rendered (SSR) for API functionality
 
 ## Input Modes
 
 ### Simple Anagram Mode (Default)
 - Enter letters like "listen" 
-- Automatically wraps in `<>` for anagram search
-- Strips whitespace and normalizes input
+- Automatically wraps input in `<>` for anagram search
+- Strips whitespace and normalizes to lowercase
 
 ### Advanced Syntax Mode
 - Full Nutrimatic expression support
 - Anagrams: `<letters>`
 - Patterns: `C*aC*eC*iC*oC*uC*yC*`
 - Character classes: `_` (alphanumeric), `#` (digits), `C` (consonants), `V` (vowels)
+- Regular expressions, word boundaries, and compound expressions
+
+## API
+
+### POST /api/search
+
+Request:
+```json
+{
+  "query": "string",
+  "computeLimit": 1000000
+}
+```
+
+Response:
+```json
+{
+  "results": [{"score": 0.5, "text": "example"}],
+  "error": "string",
+  "computationExceeded": false,
+  "nextComputeLimit": 2000000
+}
+```
 
 ## Development
 
 ```bash
-# Start dev server
+# Start dev server (port 4321)
 npm run dev
-
-# Type checking
-npm run astro check
 
 # Build for production
 npm run build
+
+# Preview production build
+npm run preview
+```
+
+## Project Structure
+
+```
+src/
+├── components/
+│   └── AnagramSearch.tsx    # Main search interface
+├── layouts/
+│   └── Layout.astro         # Base layout
+├── pages/
+│   ├── api/
+│   │   └── search.ts        # Search API endpoint
+│   └── index.astro          # Main page
+└── styles/
+    └── global.css           # Tailwind and custom styles
+
+public/
+├── favicon.svg
+└── usage.html               # Nutrimatic syntax guide
 ```
 
 ## License
 
-Same as main Nutrimatic project.
+GPL-3.0-only (same as main Nutrimatic project)
