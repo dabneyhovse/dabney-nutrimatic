@@ -2,7 +2,7 @@
   "name": "dabney-nutrimatic",
   "type": "module",
   "version": "1.0.0",
-  "license":"GPL-3.0-only",
+  "license": "GPL-3.0-only",
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
@@ -10,11 +10,14 @@
     "astro": "astro"
   },
   "dependencies": {
+    "@astrojs/node": "^9.4.2",
     "@astrojs/react": "^4.3.0",
+    "react": "^19.1.1",
+    "react-dom": "^19.1.1"
+  },
+  "devDependencies": {
     "@tailwindcss/vite": "^4.1.12",
     "astro": "^5.13.2",
-    "react": "^19.1.1",
-    "react-dom": "^19.1.1",
     "tailwindcss": "^4.1.12"
   }
 }
