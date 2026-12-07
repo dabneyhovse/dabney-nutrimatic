@@ -1,4 +1,6 @@
-FROM node:22-slim AS base
+# Base: current Node LTS. Rebuild this image periodically — nothing upstream
+# does it for you (see infra README: dabney-nutrimatic is hand-built).
+FROM node:24-slim AS base
 WORKDIR /app
 
 
@@ -11,16 +13,21 @@ COPY ./nutrimatic/wiki-merged.index ./
 COPY package.json package-lock.json ./
 
 FROM base AS prod-deps
-RUN npm install --omit=dev
+RUN npm ci --omit=dev
 
 FROM base AS build-deps
-RUN npm install
+RUN npm ci
 
 FROM build-deps AS build
-COPY . .
+# Only the sources: `COPY . .` would clobber the Linux node_modules with the
+# host's (darwin-native esbuild/rollup) and drag the 1.1 GB index along.
+COPY astro.config.mjs tsconfig.json ./
+COPY src ./src
+COPY public ./public
 RUN npm run build
 
 FROM base AS runtime
+LABEL org.opencontainers.image.source=https://github.com/dabneyhovse/dabney-nutrimatic
 COPY --from=prod-deps /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
 
