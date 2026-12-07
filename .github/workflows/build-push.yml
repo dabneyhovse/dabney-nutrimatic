@@ -1,0 +1,115 @@
+name: build-push
+
+# Build the anagrams site image and publish it to GHCR, signed. The dabney
+# server pulls ghcr.io/dabneyhovse/dabney-nutrimatic:latest under podman
+# AutoUpdate=registry and refuses any image not signed with its dedicated cosign
+# key, so an unsigned push simply never deploys.
+#
+# Triggers:
+#  - push to main: code / dependency changes.
+#  - schedule (weekly): rebuild even when nothing here changed, so the
+#    node:24-slim base keeps picking up OS and Node patch releases. This is the
+#    whole point of the workflow: the image previously sat on a 15-month-old
+#    base because nothing ever rebuilt it.
+#  - workflow_dispatch: manual / catch-up.
+#
+# The nutrimatic binaries and the 1.1 GB wiki index come from the digest-pinned
+# dabney-nutrimatic-data image named in the Dockerfile; nothing local is needed.
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**.md'
+  schedule:
+    - cron: '17 10 * * 1'   # Mondays 10:17 UTC
+  workflow_dispatch:
+
+concurrency:
+  group: build-push
+  cancel-in-progress: false
+
+env:
+  IMAGE: ghcr.io/${{ github.repository_owner }}/dabney-nutrimatic
+
+jobs:
+  build-push:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main   # only ever publish main, even if dispatched from a branch
+
+      - uses: docker/setup-buildx-action@v4
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Image metadata
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ${{ env.IMAGE }}
+          tags: |
+            type=raw,value=latest
+            type=raw,value={{date 'YYYY-MM-DD'}}
+            type=sha,format=long
+
+      - name: Build and push
+        id: build
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          platforms: linux/amd64   # the server is x86_64; the data image's binaries are too
+          push: true
+          pull: true               # always re-resolve node:24-slim; that's what the weekly run is for
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      # Pin the cosign BINARY, not just the action. cosign v3 stores signatures
+      # as OCI 1.1 referrer-attached Sigstore bundles; containers/image (what
+      # podman uses to enforce policy.json) only looks for the legacy
+      # `sha256-<digest>.sig` tag. A v3-signed image is green here, passes
+      # `cosign verify`, and is refused at pull time with "A signature was
+      # required, but no signature exists" while the old container keeps
+      # running. dependabot.yml also ignores major bumps of this action
+      # (@v4 defaults to cosign v3). Don't unpin either half without
+      # re-testing an actual policy-gated pull on the server.
+      - name: Install cosign
+        uses: sigstore/cosign-installer@v3
+        with:
+          cosign-release: v2.6.1
+
+      # --recursive: c/image verifies the per-platform manifest, and
+      # build-push-action pushes an index (image + provenance attestation); an
+      # index-only signature reads as unsigned.
+      - name: Sign the pushed digest
+        env:
+          COSIGN_PRIVATE_KEY: ${{ secrets.COSIGN_PRIVATE_KEY }}
+          COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD }}
+        run: cosign sign --yes --recursive --key env://COSIGN_PRIVATE_KEY "${IMAGE}@${{ steps.build.outputs.digest }}"
+
+  # GitHub disables scheduled workflows in a public repo after 60 days without
+  # repository activity, and this repo can easily go quiet that long — which
+  # would silently put us back on a stale base. Re-enabling the workflow via
+  # the API resets that inactivity counter. Separate job so a failed build
+  # doesn't skip it.
+  keepalive:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Re-enable this workflow
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/build-push.yml/enable"

@@ -1,0 +1,51 @@
+version: 2
+
+# Dependency update PRs. A merge to main is a deploy (build-push.yml publishes
+# :latest, which the server auto-updates to), so version bumps soak for 7 days
+# first: time for a freshly published, possibly compromised release to be
+# caught and yanked. Security updates bypass the cooldown by design.
+#
+# No auto-merge here: a human merges, which fires build-push on `push`.
+# (If auto-merge is ever added, note that GITHUB_TOKEN merges do NOT trigger
+# `on: push` — build-push would need a workflow_run chain off validate.)
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      npm-minor-patch:
+        update-types: [minor, patch]
+
+  # node:24-slim itself is re-pulled by the weekly rebuild; this catches the
+  # tag line. Majors are ignored: Node LTS moves (24 -> 26) are a deliberate,
+  # tested change, and odd majors aren't LTS at all. Also tracks the
+  # digest-pinned dabney-nutrimatic-data image.
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    ignore:
+      - dependency-name: node
+        update-types: [version-update:semver-major]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]
+    ignore:
+      # DO NOT take this major unattended: sigstore/cosign-installer@v4
+      # defaults to cosign v3, whose signatures containers/image cannot see.
+      # The server would refuse every new image while the old one keeps
+      # running. build-push.yml pins cosign-release too; keep both.
+      - dependency-name: sigstore/cosign-installer
+        update-types: [version-update:semver-major]
